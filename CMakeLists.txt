@@ -67,7 +67,7 @@ target_link_libraries(
     SFML::System SFML::Window SFML::Graphics SFML::Audio
     ImGui-SFML::ImGui-SFML
 )
-if(${CMAKE_BUILD_TYPE} STREQUAL "Debug")
+if("${CMAKE_BUILD_TYPE}" STREQUAL "Debug")
     message("Compilando con banderas de depuración")
     #add_compile_options(-ggdb -Wall -Wextra -Werror -fsanitize=adress -fsanitize=undefine)
     #target_compile_options(CimaEngine3v PRIVATE  -ggdb -Wall -Wextra  -fsanitize=address -fsanitize=undefined)

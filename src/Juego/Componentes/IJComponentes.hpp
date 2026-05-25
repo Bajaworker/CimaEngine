@@ -208,12 +208,17 @@ namespace IVJ
     // /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     class TransformComponent : public CE::IComponentes
     {
-
+    public:
+        float x{0.f};
+        float y{0.f};
+        float angle{0.f};
     };
 
     class VelocityComponent : public CE::IComponentes
     {
-
+    public:
+        float x{0.f};
+        float y{0.f};
     };
 
     class InpuntComponent : public CE::IComponentes
@@ -233,7 +238,31 @@ namespace IVJ
 
     class HealthComponent : public CE::IComponentes
     {
+    public:
+        float current{100.f};
+        float max{100.f};
+    };
 
+    // 0 = Pistol (infinite ammo, slower cooldown)
+    // 1 = AK47   (limited ammo, automatic)
+    class WeaponComponent : public CE::IComponentes
+    {
+    public:
+        int   currentWeaponType{0};
+        int   currentAmmo{-1};
+        int   maxAmmo{-1};
+        float fireCooldown{0.f};
+        float currentCooldown{0.f};
+    };
+
+    class RenderComponent : public CE::IComponentes
+    {
+    public:
+        float    radius{16.f};
+        float    width{16.f};
+        float    height{16.f};
+        sf::Color color{sf::Color::White};
+        bool     isCircle{true};
     };
 
     class InventoryComponent : public CE::IComponentes
@@ -241,7 +270,7 @@ namespace IVJ
 
     };
 
-    class ZombieBehaviorComponent:public CE::IComponentes
+    class ZombieBehaviorComponent : public CE::IComponentes
     {
 
     };
@@ -256,9 +285,10 @@ namespace IVJ
 
     };
 
-    class ScoreComponent : public CE::IComponentes 
+    class ScoreComponent : public CE::IComponentes
     {
-
+    public:
+        int points{0};
     };
 
     class ColliderComponent : public CE::IComponentes
@@ -271,7 +301,7 @@ namespace IVJ
 
     };
 
-    class SpriteComponent : public CE::IComponentes 
+    class SpriteComponent : public CE::IComponentes
     {
 
     };
@@ -281,9 +311,14 @@ namespace IVJ
 
     };
 
-    class TimerComponent : public CE::IComponentes 
+    class TimerComponent : public CE::IComponentes
     {
 
     };
+
+    struct PlayerTag  : public CE::IComponentes {};
+    struct ZombieTag  : public CE::IComponentes {};
+    struct BulletTag  : public CE::IComponentes {};
+    struct ShopTag    : public CE::IComponentes {};
 
 }

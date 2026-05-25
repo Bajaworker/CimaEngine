@@ -34,7 +34,7 @@ namespace IVJ
     
     //Gestiona la entrada de el teclado y el raton
     //Escribe en inputComponent
-    void InputSystem(CE::&jugador);
+    void InputSystem(CE::Objeto&jugador);
     
     //Aplica la velocidad a la posicicion
     // Lee: Velocity escribe: Transform
@@ -54,7 +54,7 @@ namespace IVJ
     
     //Procesa la muerte de entidades y  resta de salud
     //Lee:HealthComponent  Escribe: HealthComponent
-    void DamageSystem(std::vector<std::hared_ptr<CE::Objeto>>& entidades, CE::Objeto& gameManager);
+    void DamageSystem(std::vector<std::shared_ptr<CE::Objeto>>& entidades, CE::Objeto& gameManager);
     
     //Gestiona los puntos del jugador
     //Escribe en: ScoreComponent
@@ -65,7 +65,7 @@ namespace IVJ
 
     void RoundSystem(CE::Objeto& gameManager, float dt);
 
-    void SpawnerSystem(std::vector<std::shared_ptr<CE::Objeto>>>&entidadaes, CE::gameManager, float dt);
+    void SpawnerSystem(std::vector<std::shared_ptr<CE::Objeto>>&entidadaes, CE::Objeto& gameManager, float dt);
 
     void UIsystem(CE::Objeto& jugador, CE::Objeto& gameManager);
 
