@@ -1,20 +1,34 @@
 #pragma once
 #include <Motor/Primitivos/Escena.hpp>
-#include <Juego/Figuras/Figuras.hpp>
 #include <Juego/Componentes/IJComponentes.hpp>
 #include <SFML/Graphics.hpp>
 #include <vector>
 #include <memory>
+#include <optional>
+#include <array>
 
 namespace IVJ
 {
-    struct BulletData
+    // ── ZombieData ────────────────────────────────────────────────────────────
+    struct ZombieData
     {
-        std::shared_ptr<Rectangulo> shape;
-        CE::Vector2D                dir;
-        float                       damage{0.f};
+        CE::Vector2D          pos;
+        float                 hp{0.f};
+        float                 hpMax{0.f};
+        float                 meleeCd{0.f};
+        std::optional<sf::Sprite> sprite;
     };
 
+    // ── BulletData ────────────────────────────────────────────────────────────
+    struct BulletData
+    {
+        CE::Vector2D       pos;
+        CE::Vector2D       dir;
+        float              damage{0.f};
+        sf::RectangleShape shape;
+    };
+
+    // ─────────────────────────────────────────────────────────────────────────
     class Escena_ZombieArena : public CE::Escena
     {
     public:
@@ -28,6 +42,7 @@ namespace IVJ
         void onRender()                          override;
 
     private:
+        void loadTextures();
         void buildArena();
         void buildPlayer();
         void buildUI();
@@ -36,26 +51,37 @@ namespace IVJ
         void fireBullet();
 
         // ── Arena geometry ────────────────────────────────────────────────────
+        static constexpr float TILE_SIZE  = 64.f;
         static constexpr float WALL_THICK = 20.f;
         static constexpr float ARENA_L    = 30.f;
         static constexpr float ARENA_T    = 30.f;
         static constexpr float ARENA_R    = 1050.f;
         static constexpr float ARENA_B    = 640.f;
 
-        // ── Entity sizes ─────────────────────────────────────────────────────
-        static constexpr float PLAYER_RADIUS = 16.f;
-        static constexpr float ZOMBIE_RADIUS = 16.f;
-        static constexpr float BULLET_W      = 14.f;
-        static constexpr float BULLET_H      = 5.f;
+        // ── Texture / sprite dimensions ───────────────────────────────────────
+        static constexpr float PLAYER_W  = 51.f;   // survivor1_gun / machine
+        static constexpr float PLAYER_H  = 43.f;
+        static constexpr float ZOMBIE_W  = 35.f;   // hitman1_hold (tinted green)
+        static constexpr float ZOMBIE_H  = 43.f;
+        static constexpr float WICON_W   = 33.f;   // weapon_machine icon
+        static constexpr float WICON_H   = 10.f;
+
+        // ── Collision half-extents (approx circle radii) ──────────────────────
+        static constexpr float PLAYER_HCOL = 16.f;
+        static constexpr float ZOMBIE_HCOL = 16.f;
+
+        // ── Bullet shape ──────────────────────────────────────────────────────
+        static constexpr float BULLET_W = 14.f;
+        static constexpr float BULLET_H =  5.f;
 
         // ── Movement ─────────────────────────────────────────────────────────
         static constexpr float PLAYER_SPEED = 230.f;
-        static constexpr float ZOMBIE_SPEED = 80.f;
+        static constexpr float ZOMBIE_SPEED =  80.f;
         static constexpr float BULLET_SPEED = 750.f;
 
         // ── Weapons ──────────────────────────────────────────────────────────
-        // Weapon type 0 = Pistol (infinite ammo, slow cooldown)
-        // Weapon type 1 = AK47  (limited ammo, fast automatic)
+        // type 0 = Pistol  (infinite ammo, slow cooldown)
+        // type 1 = AK47    (limited ammo, fast automatic)
         static constexpr float PISTOL_COOLDOWN = 0.50f;
         static constexpr float AK47_COOLDOWN   = 0.12f;
         static constexpr float PISTOL_DAMAGE   = 50.f;
@@ -64,7 +90,7 @@ namespace IVJ
 
         // ── Combat ───────────────────────────────────────────────────────────
         static constexpr float ZOMBIE_MELEE_DMG  = 10.f;
-        static constexpr float ZOMBIE_MELEE_RATE = 1.0f;
+        static constexpr float ZOMBIE_MELEE_RATE =  1.0f;
 
         // ── Rounds ───────────────────────────────────────────────────────────
         static constexpr int   ZOMBIES_PER_ROUND   = 30;
@@ -72,25 +98,35 @@ namespace IVJ
         static constexpr float BETWEEN_ROUND_SECS  = 5.f;
         static constexpr float ZOMBIE_HP_INCREMENT = 20.f;
 
-        // ── Shop ─────────────────────────────────────────────────────────────
+        // ── Shop zone (gameplay centre + half-extents) ────────────────────────
         static constexpr float SHOP_X = 880.f;
         static constexpr float SHOP_Y = 540.f;
-        static constexpr float SHOP_W = 80.f;
-        static constexpr float SHOP_H = 80.f;
+        static constexpr float SHOP_HE = 48.f;   // half-extent for interaction
+
+        // ── Textures loaded into GestorAssets (keys) ──────────────────────────
+        //   "player_gun"    "player_machine"    "zombie"
+        //   "floor"         "shop_floor"        "weapon_icon"
+        bool m_texturesLoaded{false};
 
         // ── Player ───────────────────────────────────────────────────────────
-        std::shared_ptr<Circulo> m_player;
+        std::optional<sf::Sprite> m_playerSprite;
+        CE::Vector2D              m_playerPos;
+        int                       m_prevWeaponType{-1};
+        HealthComponent           m_playerHealth;
+        WeaponComponent           m_playerWeapon;
+        ScoreComponent            m_playerScore;
 
         // ── Zombies ──────────────────────────────────────────────────────────
-        std::vector<std::shared_ptr<Circulo>> m_zombies;
-        std::vector<float>                    m_meleeCd;
+        std::vector<ZombieData>  m_zombies;
 
         // ── Bullets ──────────────────────────────────────────────────────────
-        std::vector<BulletData> m_bullets;
+        std::vector<BulletData>  m_bullets;
 
         // ── Map ──────────────────────────────────────────────────────────────
-        std::vector<std::shared_ptr<Rectangulo>> m_walls;
-        std::shared_ptr<Rectangulo>              m_shop;
+        std::vector<sf::Sprite>           m_floorSprites;
+        std::optional<sf::Sprite>         m_shopFloorSprite;
+        std::optional<sf::Sprite>         m_weaponIconSprite;
+        std::array<sf::RectangleShape, 4> m_walls;
 
         // ── Round state ──────────────────────────────────────────────────────
         int   m_round{1};
@@ -103,7 +139,7 @@ namespace IVJ
         bool  m_gameOver{false};
         bool  m_wasInShop{false};
 
-        // ── UI (lazy-init with font, so unique_ptr) ───────────────────────────
+        // ── UI ───────────────────────────────────────────────────────────────
         std::unique_ptr<sf::Text> m_txtRound;
         std::unique_ptr<sf::Text> m_txtScore;
         std::unique_ptr<sf::Text> m_txtAmmo;
